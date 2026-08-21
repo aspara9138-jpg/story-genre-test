@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>당신의 비극은 어떤 게임이 되는가?</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #111214;
+            --panel: #191b1f;
+            --panel-light: #202329;
+            --text: #e7e7e4;
+            --muted: #92959b;
+            --line: #35383e;
+            --accent: #b8b5aa;
+            --accent-dark: #77746c;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Pretendard",
+                "Noto Sans KR",
+                sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(760px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 70px 0;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* 시작 화면 */
+
+        .intro {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            font-size: clamp(34px, 7vw, 64px);
+            line-height: 1.1;
+            font-weight: 600;
+            letter-spacing: -0.04em;
+        }
+
+        .intro-description {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 600px;
+            margin-bottom: 42px;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .start-button {
+            width: fit-content;
+            padding: 15px 28px;
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .start-button:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* 테스트 */
+
+        .progress-area {
+            margin-bottom: 48px;
+        }
+
+        .progress-text {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 2px;
+            background: var(--line);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .question-title {
+            font-size: clamp(26px, 5vw, 38px);
+            line-height: 1.35;
+            letter-spacing: -0.03em;
+            margin: 0 0 35px;
+            font-weight: 500;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .answer {
+            width: 100%;
+            text-align: left;
+            padding: 20px 22px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--text);
+            line-height: 1.5;
+            transition: 0.2s;
+        }
+
+        .answer:hover {
+            background: var(--panel-light);
+            border-color: var(--accent-dark);
+        }
+
+        .answer-number {
+            display: inline-block;
+            width: 28px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* 결과 */
+
+        .result-header {
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 35px;
+            margin-bottom: 35px;
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            margin: 0;
+            font-size: clamp(36px, 8vw, 62px);
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            font-weight: 600;
+        }
+
+        .result-subtitle {
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .result-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 0.14em;
+            margin-bottom: 14px;
+        }
+
+        .result-text {
+            font-size: 16px;
+            line-height: 1.9;
+            color: var(--text);
+        }
+
+        .result-box {
+            padding: 25px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 14px 24px;
+            border-color: var(--line);
+        }
+
+        .restart-button:hover {
+            background: var(--panel-light);
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 18px;
+        }
+
+        .score-item {
+            font-size: 10px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .score-bar {
+            height: 3px;
+            background: var(--line);
+            margin-bottom: 6px;
+        }
+
+        .score-value {
+            height: 100%;
+            background: var(--accent);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: min(100% - 28px, 760px);
+                padding: 40px 0;
+            }
+
+            .intro {
+                min-height: calc(100vh - 80px);
+            }
+
+            .scores {
+                grid-template-columns: repeat(3, 1fr);
+                row-gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- 시작 화면 -->
+    <section id="introScreen" class="screen active">
+        <div class="intro">
+            <div class="eyebrow">A Storytelling Genre Test</div>
+
+            <h1>
+                당신의 비극은<br>
+                어떤 게임이 되는가?
+            </h1>
+
+            <p class="intro-description">
+                당신이 이야기를 만들 때 무엇을 중요하게 생각하는지 알아봅니다.
+                인물의 감정, 세계의 구조, 선택의 결과, 행동과 갈등.
+                당신의 창작 성향에 가장 가까운 게임 장르를 찾아보세요.
+            </p>
+
+            <button class="start-button" onclick="startTest()">
+                테스트 시작
+            </button>
+        </div>
+    </section>
+
+
+    <!-- 질문 화면 -->
+    <section id="quizScreen" class="screen">
+
+        <div class="progress-area">
+            <div class="progress-text" id="progressText">
+                1 / 7
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="question-number" id="questionNumber">
+            QUESTION 01
+        </div>
+
+        <h2 class="question-title" id="questionTitle">
+            질문
+        </h2>
+
+        <div class="answers" id="answers"></div>
+
+    </section>
+
+
+    <!-- 결과 화면 -->
+    <section id="resultScreen" class="screen">
+
+        <div class="result-header">
+
+            <div class="result-label">
+                YOUR STORY GENRE
+            </div>
+
+            <h2 class="result-title" id="resultTitle">
+                결과
+            </h2>
+
+            <div class="result-subtitle" id="resultSubtitle">
+                설명
+            </div>
+
+        </div>
+
+        <div class="result-section">
+
+            <div class="section-title">
+                이 장르가 어울리는 이유
+            </div>
+
+            <div class="result-box">
+                <div class="result-text" id="resultReason"></div>
+            </div>
+
+        </div>
+
+        <div class="result-section">
+
+            <div class="section-title">
+                어떤 이야기를 만들 수 있을까?
+            </div>
+
+            <div class="result-text" id="resultDescription"></div>
+
+        </div>
+
+        <div class="result-section">
+
+            <div class="section-title">
+                당신의 창작 성향
+            </div>
+
+            <div class="scores" id="scoreDisplay"></div>
+
+        </div>
+
+        <button class="restart-button" onclick="restartTest()">
+            다시 테스트하기
+        </button>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    /*
+    ============================================================
+    1. 결과 유형
+    ============================================================
+    */
+
+    const results = {
+
+        narrativeRPG: {
+            title: "서사 중심 RPG",
+            subtitle: "인물의 선택과 관계가 이야기를 움직이는 사람",
+
+            reason:
+                "당신은 사건 자체보다 인물이 어떤 선택을 하고, 그 선택이 이후의 삶을 어떻게 바꾸는지에 관심이 많습니다. " +
+                "인물의 관계와 성장, 상처와 희생을 긴 호흡으로 보여주는 구조가 잘 맞습니다.",
+
+            description:
+                "여러 인물이 서로 다른 목적을 가지고 움직이고, 플레이어의 선택에 따라 관계와 결말이 달라지는 이야기가 어울립니다. " +
+                "특히 비극적인 사건을 단순한 충격으로 끝내지 않고 인물의 삶 전체에 영향을 주는 형태로 만들 때 강점을 발휘합니다."
+        },
+
+        psychological: {
+            title: "심리 어드벤처",
+            subtitle: "인물의 내면과 감정을 파고드는 사람",
+
+            reason:
+                "당신은 외부에서 벌어지는 거대한 사건보다 그 사건을 바라보는 인물의 감정과 심리에 더 큰 의미를 둡니다. " +
+                "상실, 죄책감, 집착, 후회처럼 눈에 보이지 않는 감정을 이야기의 중심에 놓는 방식이 잘 맞습니다.",
+
+            description:
+                "플레이어가 캐릭터의 기억과 감정을 탐색하면서 진실에 접근하는 이야기가 어울립니다. " +
+                "무엇이 실제로 일어났는가보다 '이 인물은 그것을 어떻게 받아들이고 있는가'가 중요한 작품을 만들 수 있습니다."
+        },
+
+        darkFantasy: {
+            title: "다크 판타지 액션",
+            subtitle: "비극을 세계와 전투의 형태로 보여주는 사람",
+
+            reason:
+                "당신은 감정이나 비극을 단순한 대사로 설명하기보다 세계의 모습과 행동을 통해 보여주는 성향이 강합니다. " +
+                "인물의 내면적인 문제가 외부 세계의 괴물이나 재앙으로 나타나는 구조가 특히 잘 맞습니다.",
+
+            description:
+                "망가진 세계, 변형된 존재, 초월적인 힘과 인간의 충돌처럼 시각적으로 강한 소재를 활용할 수 있습니다. " +
+                "비극이 캐릭터 한 명에게서 끝나는 것이 아니라 세계 자체를 변화시키는 형태의 이야기에 적합합니다."
+        },
+
+        strategy: {
+            title: "전략 / 시뮬레이션",
+            subtitle: "개인의 선택보다 세계의 구조를 바라보는 사람",
+
+            reason:
+                "당신은 한 인물의 감정보다 여러 세력과 이해관계가 충돌하면서 만들어지는 결과에 흥미를 느낍니다. " +
+                "선택 하나가 전체 시스템에 영향을 미치는 구조를 설계하는 데 강점이 있습니다.",
+
+            description:
+                "자원, 세력, 정치, 생존, 사회 구조 등이 서로 얽혀 있는 이야기가 어울립니다. " +
+                "누군가를 구하기 위해 다른 누군가를 희생해야 하는 것처럼 '정답이 없는 선택'을 시스템 자체에 넣을 수 있습니다."
+        },
+
+        visualNovel: {
+            title: "비주얼 노벨",
+            subtitle: "대화와 선택으로 감정을 쌓아가는 사람",
+
+            reason:
+                "당신은 캐릭터의 대사와 관계 변화, 결정적인 선택의 순간을 중요하게 생각합니다. " +
+                "작은 행동이나 한마디가 인물의 관계를 완전히 바꾸는 구조에서 강점을 발휘할 가능성이 높습니다.",
+
+            description:
+                "인물 간의 대화와 선택을 중심으로 서서히 비극을 쌓아가는 이야기가 어울립니다. " +
+                "처음에는 평범해 보였던 선택이 마지막에 다른 의미로 돌아오는 구조를 만들기 좋습니다."
+        }
+    };
+
+
+    /*
+    ============================================================
+    2. 질문
+    ============================================================
+
+    각 선택지는 다섯 가지 성향에 점수를 줍니다.
+
+    NR = 서사 중심 RPG
+    PS = 심리 어드벤처
+    DF = 다크 판타지 액션
+    ST = 전략 / 시뮬레이션
+    VN = 비주얼 노벨
+    */
+
+    const questions = [
+
+        {
+            question:
+                "당신의 이야기에서 가장 중요하게 생각하는 것은 무엇인가?",
+
+            answers: [
+                {
+                    text: "인물이 어떤 선택을 하고 어떻게 변하는가",
+                    score: { NR: 3, PS: 1, VN: 2 }
+                },
+                {
+                    text: "인물의 감정과 숨겨진 내면",
+                    score: { PS: 3, VN: 2 }
+                },
+                {
+                    text: "세계의 모습과 그 안에서 벌어지는 사건",
+                    score: { DF: 3, ST: 1 }
+                },
+                {
+                    text: "여러 인물과 세력이 만들어내는 구조",
+                    score: { ST: 3, NR: 1 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "주인공이 돌이킬 수 없는 선택을 해야 한다면?",
+
+            answers: [
+                {
+                    text: "자신이 희생해서 다른 사람을 살린다",
+                    score: { NR: 3, VN: 1 }
+                },
+                {
+                    text: "자신이 왜 그런 선택을 했는지 끝까지 파고든다",
+                    score: { PS: 3 }
+                },
+                {
+                    text: "선택의 결과로 세계 자체가 변한다",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "어느 쪽을 선택해도 누군가는 희생된다",
+                    score: { ST: 3, NR: 1 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "당신이 가장 그리고 싶은 장면은?",
+
+            answers: [
+                {
+                    text: "오랫동안 함께한 두 사람이 마지막으로 대화하는 장면",
+                    score: { VN: 3, NR: 2 }
+                },
+                {
+                    text: "주인공이 자신의 기억 속 진실과 마주하는 장면",
+                    score: { PS: 3 }
+                },
+                {
+                    text: "무너진 세계에서 거대한 존재와 싸우는 장면",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "전쟁이나 재난 속에서 여러 세력이 움직이는 장면",
+                    score: { ST: 3 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "비극적인 결말에서 가장 중요하다고 생각하는 것은?",
+
+            answers: [
+                {
+                    text: "그 결말이 인물의 성장과 선택에서 비롯되어야 한다",
+                    score: { NR: 3 }
+                },
+                {
+                    text: "결말을 통해 인물의 진짜 마음이 드러나야 한다",
+                    score: { PS: 3, VN: 1 }
+                },
+                {
+                    text: "결말이 세계에 커다란 흔적을 남겨야 한다",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "누구도 완전히 옳거나 틀리지 않아야 한다",
+                    score: { ST: 3, PS: 1 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "게임에서 플레이어가 가장 많이 하게 만들고 싶은 행동은?",
+
+            answers: [
+                {
+                    text: "캐릭터와 함께 모험하고 성장하기",
+                    score: { NR: 3 }
+                },
+                {
+                    text: "장소와 기억을 조사하며 진실 찾기",
+                    score: { PS: 3 }
+                },
+                {
+                    text: "전투하고 위험한 세계를 탐험하기",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "자원과 세력을 관리하고 중요한 결정을 내리기",
+                    score: { ST: 3 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "당신이 좋아하는 비극은 어떤 형태에 가까운가?",
+
+            answers: [
+                {
+                    text: "사랑하거나 소중히 여긴 사람을 잃는 비극",
+                    score: { VN: 3, NR: 2 }
+                },
+                {
+                    text: "자신이 믿었던 것이 사실이 아니었던 비극",
+                    score: { PS: 3 }
+                },
+                {
+                    text: "한 사람의 비극이 세상의 재앙으로 번지는 비극",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "모두가 최선을 다했지만 결국 파국으로 향하는 비극",
+                    score: { ST: 3, NR: 1 }
+                }
+            ]
+        },
+
+        {
+            question:
+                "마지막으로, 플레이어가 이야기를 끝낸 뒤 무엇을 생각했으면 하는가?",
+
+            answers: [
+                {
+                    text: "“나는 이 인물의 삶을 함께 살아왔다.”",
+                    score: { NR: 3 }
+                },
+                {
+                    text: "“대체 저 사람은 무엇을 느끼고 있었을까?”",
+                    score: { PS: 3 }
+                },
+                {
+                    text: "“이 세계는 왜 이렇게 망가졌을까?”",
+                    score: { DF: 3 }
+                },
+                {
+                    text: "“내가 다른 선택을 했다면 결과가 달라졌을까?”",
+                    score: { ST: 3, VN: 1 }
+                }
+            ]
+        }
+
+    ];
+
+
+    /*
+    ============================================================
+    3. 테스트 상태
+    ============================================================
+    */
+
+    let currentQuestion = 0;
+
+    let scores = {
+        NR: 0,
+        PS: 0,
+        DF: 0,
+        ST: 0,
+        VN: 0
+    };
+
+
+    /*
+    ============================================================
+    4. 화면 전환
+    ============================================================
+    */
+
+    function showScreen(screenId) {
+
+        document.querySelectorAll(".screen").forEach(screen => {
+            screen.classList.remove("active");
+        });
+
+        document.getElementById(screenId).classList.add("active");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+
+    /*
+    ============================================================
+    5. 테스트 시작
+    ============================================================
+    */
+
+    function startTest() {
+
+        currentQuestion = 0;
+
+        scores = {
+            NR: 0,
+            PS: 0,
+            DF: 0,
+            ST: 0,
+            VN: 0
+        };
+
+        showScreen("quizScreen");
+
+        renderQuestion();
+    }
+
+
+    /*
+    ============================================================
+    6. 질문 출력
+    ============================================================
+    */
+
+    function renderQuestion() {
+
+        const question = questions[currentQuestion];
+
+        document.getElementById("progressText").textContent =
+            `${currentQuestion + 1} / ${questions.length}`;
+
+        document.getElementById("progressFill").style.width =
+            `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        document.getElementById("questionNumber").textContent =
+            `QUESTION ${String(currentQuestion + 1).padStart(2, "0")}`;
+
+        document.getElementById("questionTitle").textContent =
+            question.question;
+
+        const answersContainer =
+            document.getElementById("answers");
+
+        answersContainer.innerHTML = "";
+
+        question.answers.forEach((answer, index) => {
+
+            const button = document.createElement("button");
+
+            button.className = "answer";
+
+            button.innerHTML =
+                `<span class="answer-number">
+                    ${String(index + 1).padStart(2, "0")}
+                </span>
+                ${answer.text}`;
+
+            button.onclick = () => selectAnswer(answer.score);
+
+            answersContainer.appendChild(button);
+        });
+    }
+
+
+    /*
+    ============================================================
+    7. 답변 처리
+    ============================================================
+    */
+
+    function selectAnswer(answerScore) {
+
+        Object.keys(answerScore).forEach(type => {
+            scores[type] += answerScore[type];
+        });
+
+        currentQuestion++;
+
+        if (currentQuestion >= questions.length) {
+            showResult();
+        } else {
+            renderQuestion();
+        }
+    }
+
+
+    /*
+    ============================================================
+    8. 결과 계산
+    ============================================================
+    */
+
+    function calculateResult() {
+
+        /*
+        가장 높은 점수를 가진 결과를 선택합니다.
+
+        동점일 경우 아래 순서가 우선됩니다.
+
+        NR → PS → DF → ST → VN
+
+        즉, 단순히 첫 번째 결과가 나오는 것이 아니라
+        점수가 같은 경우에도 일정한 기준으로 결과를 결정합니다.
+        */
+
+        const priority = ["NR", "PS", "DF", "ST", "VN"];
+
+        let highestType = priority[0];
+
+        priority.forEach(type => {
+
+            if (scores[type] > scores[highestType]) {
+                highestType = type;
+            }
+
+        });
+
+        return highestType;
+    }
+
+
+    /*
+    ============================================================
+    9. 결과 화면
+    ============================================================
+    */
+
+    function showResult() {
+
+        const resultType = calculateResult();
+
+        const resultMap = {
+            NR: "narrativeRPG",
+            PS: "psychological",
+            DF: "darkFantasy",
+            ST: "strategy",
+            VN: "visualNovel"
+        };
+
+        const result =
+            results[resultMap[resultType]];
+
+        document.getElementById("resultTitle").textContent =
+            result.title;
+
+        document.getElementById("resultSubtitle").textContent =
+            result.subtitle;
+
+        document.getElementById("resultReason").textContent =
+            result.reason;
+
+        document.getElementById("resultDescription").textContent =
+            result.description;
+
+        renderScores();
+
+        showScreen("resultScreen");
+    }
+
+
+    /*
+    ============================================================
+    10. 점수 표시
+    ============================================================
+    */
+
+    function renderScores() {
+
+        const labels = {
+            NR: "서사",
+            PS: "심리",
+            DF: "다크",
+            ST: "전략",
+            VN: "관계"
+        };
+
+        const maxScore = Math.max(...Object.values(scores));
+
+        const container =
+            document.getElementById("scoreDisplay");
+
+        container.innerHTML = "";
+
+        Object.keys(scores).forEach(type => {
+
+            const item = document.createElement("div");
+
+            item.className = "score-item";
+
+            const percentage =
+                maxScore === 0
+                    ? 0
+                    : (scores[type] / maxScore) * 100;
+
+            item.innerHTML = `
+                <div class="score-bar">
+                    <div
+                        class="score-value"
+                        style="width:${percentage}%"
+                    ></div>
+                </div>
+
+                <div>${labels[type]}</div>
+            `;
+
+            container.appendChild(item);
+        });
+    }
+
+
+    /*
+    ============================================================
+    11. 다시 시작
+    ============================================================
+    */
+
+    function restartTest() {
+        startTest();
+    }
+
+</script>
+
+</body>
+</html>
